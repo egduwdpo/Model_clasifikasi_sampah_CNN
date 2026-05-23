@@ -1,0 +1,20 @@
+# =============================================
+# REQUIREMENTS.TXT - Daftar library yang dibutuhkan
+# Instalasi: pip install -r requirements.txt
+# =============================================
+
+# Framework Web
+flask>=2.3.0
+werkzeug>=2.3.0
+
+# Deep Learning (CNN)
+tensorflow>=2.13.0
+
+# Pemrosesan Gambar
+Pillow>=10.0.0
+
+# Visualisasi Grafik
+matplotlib>=3.7.0
+
+# Utility
+numpy>=1.24.0

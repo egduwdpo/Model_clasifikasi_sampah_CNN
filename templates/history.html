@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>History Training - CNN Klasifikasi Sampah</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <div class="nav-brand">
+        <span class="nav-icon">♻️</span>
+        <span>CNN Klasifikasi Sampah</span>
+    </div>
+    <div class="nav-links">
+        <a href="/" class="nav-link">🏠 Prediksi</a>
+        <a href="/history" class="nav-link active">📊 History Training</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title">📊 Riwayat Training Model</h1>
+        <p class="page-subtitle">Grafik akurasi, loss, dan confusion matrix hasil training CNN</p>
+    </div>
+
+    <!-- Cek apakah sudah ada data training -->
+    {% if not model_tersedia %}
+    <div class="alert alert-warning">
+        ⚠️ Model belum ditraining. Jalankan <code>python train.py</code> terlebih dahulu,
+        lalu refresh halaman ini.
+    </div>
+    {% else %}
+
+    <!-- ============================================
+         KARTU RINGKASAN METRIK
+    ============================================ -->
+    <div class="metrik-grid">
+        <div class="metrik-card metrik-biru">
+            <div class="metrik-nilai">
+                {% if akurasi %}{{ "%.2f"|format(akurasi) }}%{% else %}—{% endif %}
+            </div>
+            <div class="metrik-label">Akurasi Terbaik</div>
+        </div>
+        <div class="metrik-card metrik-merah">
+            <div class="metrik-nilai">
+                {% if loss %}{{ "%.4f"|format(loss) }}{% else %}—{% endif %}
+            </div>
+            <div class="metrik-label">Loss Validasi</div>
+        </div>
+        <div class="metrik-card metrik-hijau">
+            <div class="metrik-nilai">{{ total_epoch }}</div>
+            <div class="metrik-label">Total Epoch</div>
+        </div>
+        <div class="metrik-card metrik-ungu">
+            <div class="metrik-nilai">{{ nama_kelas|length }}</div>
+            <div class="metrik-label">Jumlah Kelas</div>
+        </div>
+    </div>
+
+    <!-- ============================================
+         GRAFIK ACCURACY & LOSS (Chart.js interaktif)
+    ============================================ -->
+    {% if chart_data %}
+    <div class="card">
+        <h2 class="card-title">📈 Grafik Akurasi per Epoch</h2>
+        <p class="card-desc">
+            Menunjukkan apakah model semakin pintar (akurasi naik) atau tidak seiring training.
+            Semakin dekat garis training dan validasi, semakin baik generalisasi model.
+        </p>
+        <div class="chart-container">
+            <canvas id="chartAkurasi"></canvas>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">📉 Grafik Loss per Epoch</h2>
+        <p class="card-desc">
+            Menunjukkan apakah error model semakin kecil seiring training.
+            Loss rendah = model belajar dengan baik.
+            Rumus: <strong>L = -Σ y × log(ŷ)</strong> (Categorical Crossentropy)
+        </p>
+        <div class="chart-container">
+            <canvas id="chartLoss"></canvas>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ============================================
+         CONFUSION MATRIX
+    ============================================ -->
+    {% if matrix_data %}
+    <div class="card">
+        <h2 class="card-title">🔲 Confusion Matrix</h2>
+        <p class="card-desc">
+            Menunjukkan kelas mana yang sering salah diprediksi.
+            Diagonal hijau = prediksi benar. Kotak merah = salah klasifikasi.
+        </p>
+
+        <!-- Tabel confusion matrix interaktif -->
+        <div class="cm-wrapper">
+            <div class="cm-container">
+                <table class="cm-tabel">
+                    <thead>
+                        <tr>
+                            <th class="cm-header-pojok">Aktual\Prediksi</th>
+                            {% for nama in nama_kelas %}
+                            <th class="cm-header-kol">{{ nama }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for i, baris in enumerate(matrix_data) %}
+                        <tr>
+                            <td class="cm-label-baris">{{ nama_kelas[i] }}</td>
+                            {% for j, nilai in enumerate(baris) %}
+                            <td class="cm-cell {% if i == j %}cm-benar{% elif nilai > 0 %}cm-salah{% endif %}"
+                                title="Aktual: {{ nama_kelas[i] }}, Prediksi: {{ nama_kelas[j] }}, Jumlah: {{ nilai }}">
+                                {{ nilai }}
+                            </td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Legenda -->
+            <div class="cm-legenda">
+                <div class="legenda-item">
+                    <div class="legenda-kotak legenda-benar"></div>
+                    <span>Prediksi Benar (diagonal)</span>
+                </div>
+                <div class="legenda-item">
+                    <div class="legenda-kotak legenda-salah"></div>
+                    <span>Prediksi Salah</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ============================================
+         PERBANDINGAN KONSEP DOSEN vs CNN
+    ============================================ -->
+    <div class="card">
+        <h2 class="card-title">📋 Perbandingan Versi Dosen vs CNN</h2>
+        <p class="card-desc">Hubungan konsep regresi dosen dengan CNN klasifikasi.</p>
+        <div class="tabel-wrapper">
+            <table class="tabel tabel-perbandingan">
+                <thead>
+                    <tr>
+                        <th>Komponen</th>
+                        <th>Versi Dosen (Regresi)</th>
+                        <th>Versi CNN (Klasifikasi)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>📊 Data</td>
+                        <td>Data Penjualan</td>
+                        <td>Gambar Sampah</td>
+                    </tr>
+                    <tr>
+                        <td>🎯 Prediksi</td>
+                        <td>Nilai angka (regresi)</td>
+                        <td>Kelas sampah (klasifikasi)</td>
+                    </tr>
+                    <tr>
+                        <td>📏 Error</td>
+                        <td>RMSE</td>
+                        <td>Accuracy / Loss</td>
+                    </tr>
+                    <tr>
+                        <td>🔗 Hubungan</td>
+                        <td>Korelasi variabel</td>
+                        <td>Confusion Matrix</td>
+                    </tr>
+                    <tr>
+                        <td>📈 Grafik</td>
+                        <td>Plot regresi</td>
+                        <td>Accuracy & Loss Graph</td>
+                    </tr>
+                    <tr>
+                        <td>🏆 Model Terbaik</td>
+                        <td>RMSE terkecil</td>
+                        <td>Akurasi tertinggi</td>
+                    </tr>
+                    <tr>
+                        <td>⚙️ Algoritma</td>
+                        <td>Least Squares</td>
+                        <td>Adam (Gradient Descent)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ============================================
+         MATEMATIKA CNN
+    ============================================ -->
+    <div class="card">
+        <h2 class="card-title">🔢 Ringkasan Matematika CNN</h2>
+        <div class="rumus-grid">
+            <div class="rumus-card">
+                <div class="rumus-judul">Konvolusi 2D</div>
+                <div class="rumus-formula">Output(i,j) = Σ I(i+m,j+n) × K(m,n) + b</div>
+                <div class="rumus-desc">Mendeteksi fitur dari gambar</div>
+            </div>
+            <div class="rumus-card">
+                <div class="rumus-judul">ReLU</div>
+                <div class="rumus-formula">f(x) = max(0, x)</div>
+                <div class="rumus-desc">Hilangkan nilai negatif</div>
+            </div>
+            <div class="rumus-card">
+                <div class="rumus-judul">Dense Layer</div>
+                <div class="rumus-formula">y = Σ(w × x) + b</div>
+                <div class="rumus-desc">Pengambil keputusan</div>
+            </div>
+            <div class="rumus-card">
+                <div class="rumus-judul">Softmax</div>
+                <div class="rumus-formula">P(yᵢ) = e^zᵢ / Σ e^zⱼ</div>
+                <div class="rumus-desc">Output probabilitas</div>
+            </div>
+            <div class="rumus-card">
+                <div class="rumus-judul">Cross Entropy Loss</div>
+                <div class="rumus-formula">L = -Σ y × log(ŷ)</div>
+                <div class="rumus-desc">Ukur kesalahan prediksi</div>
+            </div>
+            <div class="rumus-card">
+                <div class="rumus-judul">Gradient Descent</div>
+                <div class="rumus-formula">w_baru = w_lama - α × ∂L/∂w</div>
+                <div class="rumus-desc">Perbaiki weight model</div>
+            </div>
+            <div class="rumus-card">
+                <div class="rumus-judul">Akurasi</div>
+                <div class="rumus-formula">Acc = Prediksi Benar / Total Data</div>
+                <div class="rumus-desc">Seberapa tepat model</div>
+            </div>
+            <div class="rumus-card">
+                <div class="rumus-judul">Max Pooling</div>
+                <div class="rumus-formula">Pool(i,j) = max(area i,j)</div>
+                <div class="rumus-desc">Kompres feature map</div>
+            </div>
+        </div>
+    </div>
+
+    {% endif %}<!-- end model_tersedia -->
+</div>
+
+<footer class="footer">
+    <p>CNN Klasifikasi Sampah | Mata Kuliah Pemodelan & Simulasi</p>
+</footer>
+
+<!-- Data dari Python ke JavaScript -->
+{% if chart_data %}
+<script>
+    // Data training dari Flask/Python dikirim ke JavaScript
+    const chartData = {{ chart_data | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/history.js') }}"></script>
+{% endif %}
+
+</body>
+</html>

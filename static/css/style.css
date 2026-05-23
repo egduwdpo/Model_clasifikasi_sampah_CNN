@@ -1,0 +1,710 @@
+/* =============================================
+   CSS - CNN Klasifikasi Sampah
+   Desain bersih & modern
+============================================= */
+
+/* ---- Variabel warna ---- */
+:root {
+    --hijau: #4CAF50;
+    --biru: #2196F3;
+    --merah: #F44336;
+    --oranye: #FF9800;
+    --ungu: #9C27B0;
+    --abu: #607D8B;
+    --latar: #F5F7FA;
+    --putih: #FFFFFF;
+    --teks-utama: #1A237E;
+    --teks-sekunder: #546E7A;
+    --border: #E0E0E0;
+    --bayangan: 0 2px 12px rgba(0,0,0,0.08);
+    --bayangan-hover: 0 6px 20px rgba(0,0,0,0.12);
+    --radius: 12px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--latar);
+    color: #333;
+    line-height: 1.6;
+}
+
+/* ---- Navbar ---- */
+.navbar {
+    background: linear-gradient(135deg, #1A237E 0%, #283593 100%);
+    color: white;
+    padding: 14px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.nav-brand {
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+.nav-icon {
+    margin-right: 8px;
+    font-size: 1.4rem;
+}
+
+.nav-links {
+    display: flex;
+    gap: 8px;
+}
+
+.nav-link {
+    color: rgba(255,255,255,0.8);
+    text-decoration: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    transition: all 0.2s;
+    font-size: 0.9rem;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    background: rgba(255,255,255,0.2);
+    color: white;
+}
+
+/* ---- Container ---- */
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+}
+
+/* ---- Page Header ---- */
+.page-header {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.page-title {
+    font-size: 2rem;
+    color: var(--teks-utama);
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.page-subtitle {
+    color: var(--teks-sekunder);
+    font-size: 1.05rem;
+    margin-bottom: 16px;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 8px 20px;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.status-ok {
+    background: #E8F5E9;
+    color: #2E7D32;
+    border: 1px solid #A5D6A7;
+}
+
+.status-warning {
+    background: #FFF8E1;
+    color: #F57F17;
+    border: 1px solid #FFE082;
+}
+
+/* ---- Kelas Grid (5 kelas sampah) ---- */
+.kelas-grid {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+}
+
+.kelas-card {
+    background: var(--putih);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-width: 90px;
+    transition: all 0.2s;
+    cursor: default;
+}
+
+.kelas-card:hover {
+    border-color: var(--biru);
+    box-shadow: var(--bayangan-hover);
+    transform: translateY(-2px);
+}
+
+.kelas-card.aktif {
+    border-color: var(--hijau);
+    background: #E8F5E9;
+}
+
+.kelas-icon {
+    font-size: 1.8rem;
+}
+
+.kelas-nama {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--teks-sekunder);
+    text-transform: capitalize;
+}
+
+/* ---- Main Grid (2 kolom) ---- */
+.main-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+@media (max-width: 768px) {
+    .main-grid { grid-template-columns: 1fr; }
+}
+
+/* ---- Card ---- */
+.card {
+    background: var(--putih);
+    border-radius: var(--radius);
+    box-shadow: var(--bayangan);
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.card-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--teks-utama);
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--latar);
+}
+
+.card-desc {
+    color: var(--teks-sekunder);
+    font-size: 0.9rem;
+    margin-bottom: 16px;
+    line-height: 1.5;
+}
+
+/* ---- Upload Drop Zone ---- */
+.drop-zone {
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    background: var(--latar);
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    min-height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    overflow: hidden;
+}
+
+.drop-zone:hover,
+.drop-zone.dragover {
+    border-color: var(--biru);
+    background: #EEF5FF;
+}
+
+.drop-zone-isi {
+    padding: 32px 24px;
+}
+
+.drop-icon {
+    font-size: 3rem;
+    margin-bottom: 12px;
+}
+
+.drop-teks {
+    font-size: 1.1rem;
+    color: var(--teks-utama);
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.drop-sub {
+    color: var(--teks-sekunder);
+    font-size: 0.9rem;
+    margin-bottom: 8px;
+}
+
+.drop-format {
+    color: #9E9E9E;
+    font-size: 0.8rem;
+}
+
+/* Preview gambar yang dipilih */
+.preview-wrapper {
+    width: 100%;
+    position: relative;
+}
+
+.preview-gambar {
+    width: 100%;
+    max-height: 260px;
+    object-fit: contain;
+    border-radius: 8px;
+    display: block;
+}
+
+.btn-ganti {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(0,0,0,0.6);
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: background 0.2s;
+}
+
+.btn-ganti:hover {
+    background: rgba(0,0,0,0.85);
+}
+
+/* Info nama & ukuran file */
+.file-info {
+    background: #F1F8FF;
+    border: 1px solid #BBD6F5;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 0.85rem;
+    color: var(--biru);
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+/* Tombol prediksi */
+.btn-prediksi {
+    width: 100%;
+    background: linear-gradient(135deg, var(--biru), #1565C0);
+    color: white;
+    border: none;
+    padding: 14px;
+    border-radius: var(--radius);
+    font-size: 1.05rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+}
+
+.btn-prediksi:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 15px rgba(33,150,243,0.4);
+}
+
+.btn-prediksi:disabled {
+    background: #B0BEC5;
+    cursor: not-allowed;
+}
+
+/* Loading */
+.loading {
+    text-align: center;
+    padding: 20px;
+    color: var(--teks-sekunder);
+}
+
+.spinner {
+    width: 36px;
+    height: 36px;
+    border: 3px solid #E0E0E0;
+    border-top-color: var(--biru);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 12px;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Alert */
+.alert {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-top: 12px;
+    font-size: 0.9rem;
+}
+
+.alert-error {
+    background: #FFEBEE;
+    color: var(--merah);
+    border: 1px solid #FFCDD2;
+}
+
+.alert-warning {
+    background: #FFF8E1;
+    color: #E65100;
+    border: 1px solid #FFE082;
+    margin-bottom: 20px;
+}
+
+/* ---- Hasil Prediksi ---- */
+.prediksi-badge {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: linear-gradient(135deg, #E8F5E9, #F1F8E9);
+    border: 2px solid var(--hijau);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 20px;
+}
+
+.prediksi-icon {
+    font-size: 2.2rem;
+}
+
+.prediksi-nama {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1B5E20;
+    text-transform: capitalize;
+}
+
+.kepercayaan-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.kepercayaan-label {
+    color: var(--teks-sekunder);
+    font-size: 0.95rem;
+}
+
+.kepercayaan-nilai {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--biru);
+}
+
+/* Chart wrapper */
+.chart-wrapper {
+    margin-bottom: 20px;
+}
+
+.chart-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--teks-sekunder);
+    margin-bottom: 12px;
+}
+
+/* Tabel probabilitas */
+.tabel {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.tabel th {
+    background: var(--latar);
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 600;
+    color: var(--teks-utama);
+    border-bottom: 2px solid var(--border);
+}
+
+.tabel td {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.tabel tr:last-child td {
+    border-bottom: none;
+}
+
+.tabel tr.baris-aktif td {
+    background: #E8F5E9;
+    font-weight: 600;
+}
+
+/* Progress bar probabilitas */
+.prob-bar-wrapper {
+    background: #E0E0E0;
+    border-radius: 50px;
+    height: 8px;
+    overflow: hidden;
+    min-width: 60px;
+}
+
+.prob-bar {
+    height: 100%;
+    border-radius: 50px;
+    background: linear-gradient(90deg, var(--biru), #42A5F5);
+    transition: width 0.5s ease;
+}
+
+.prob-bar.aktif {
+    background: linear-gradient(90deg, var(--hijau), #66BB6A);
+}
+
+/* ---- Alur CNN ---- */
+.alur-cnn {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+}
+
+.alur-step {
+    background: #F8F9FF;
+    border: 1px solid #C5CAE9;
+    border-radius: 10px;
+    padding: 10px 14px;
+    text-align: center;
+    min-width: 90px;
+}
+
+.alur-step-highlight {
+    background: #E8F5E9;
+    border-color: var(--hijau);
+}
+
+.alur-icon {
+    font-size: 1.5rem;
+    margin-bottom: 4px;
+}
+
+.alur-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--teks-utama);
+    line-height: 1.4;
+}
+
+.alur-label small {
+    display: block;
+    font-weight: 400;
+    color: var(--teks-sekunder);
+    font-family: monospace;
+}
+
+.alur-arrow {
+    color: #90A4AE;
+    font-size: 1.3rem;
+    font-weight: 300;
+}
+
+/* ---- History Page ---- */
+.metrik-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+@media (max-width: 768px) {
+    .metrik-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+.metrik-card {
+    background: var(--putih);
+    border-radius: var(--radius);
+    padding: 20px;
+    text-align: center;
+    box-shadow: var(--bayangan);
+    border-top: 4px solid;
+}
+
+.metrik-biru { border-color: var(--biru); }
+.metrik-merah { border-color: var(--merah); }
+.metrik-hijau { border-color: var(--hijau); }
+.metrik-ungu { border-color: var(--ungu); }
+
+.metrik-nilai {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--teks-utama);
+    margin-bottom: 4px;
+}
+
+.metrik-label {
+    font-size: 0.85rem;
+    color: var(--teks-sekunder);
+}
+
+/* Chart Container */
+.chart-container {
+    position: relative;
+    height: 280px;
+}
+
+/* Confusion Matrix */
+.cm-wrapper {
+    overflow-x: auto;
+}
+
+.cm-container {
+    min-width: 400px;
+    margin-bottom: 16px;
+}
+
+.cm-tabel {
+    border-collapse: separate;
+    border-spacing: 3px;
+    margin: 0 auto;
+}
+
+.cm-header-pojok,
+.cm-header-kol {
+    background: #ECEFF1;
+    padding: 10px 14px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: var(--teks-utama);
+    border-radius: 6px;
+    text-align: center;
+}
+
+.cm-label-baris {
+    background: #ECEFF1;
+    padding: 10px 14px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    border-radius: 6px;
+    text-align: right;
+}
+
+.cm-cell {
+    width: 56px;
+    height: 52px;
+    text-align: center;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 6px;
+    background: #F5F5F5;
+    transition: transform 0.15s;
+    cursor: default;
+}
+
+.cm-cell:hover {
+    transform: scale(1.08);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+.cm-benar {
+    background: #C8E6C9;
+    color: #1B5E20;
+}
+
+.cm-salah {
+    background: #FFCDD2;
+    color: #B71C1C;
+}
+
+.cm-legenda {
+    display: flex;
+    gap: 20px;
+    margin-top: 12px;
+    justify-content: center;
+}
+
+.legenda-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: var(--teks-sekunder);
+}
+
+.legenda-kotak {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+}
+
+.legenda-benar { background: #C8E6C9; }
+.legenda-salah { background: #FFCDD2; }
+
+/* Rumus Grid */
+.rumus-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 14px;
+}
+
+.rumus-card {
+    background: #F8F9FF;
+    border: 1px solid #C5CAE9;
+    border-radius: 10px;
+    padding: 14px 16px;
+}
+
+.rumus-judul {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--biru);
+    margin-bottom: 6px;
+}
+
+.rumus-formula {
+    font-family: 'Courier New', monospace;
+    font-size: 0.88rem;
+    color: var(--teks-utama);
+    background: white;
+    padding: 6px 10px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+    border: 1px solid var(--border);
+}
+
+.rumus-desc {
+    font-size: 0.8rem;
+    color: var(--teks-sekunder);
+}
+
+/* Tabel perbandingan */
+.tabel-wrapper { overflow-x: auto; }
+
+.tabel-perbandingan th:first-child { width: 160px; }
+
+/* Footer */
+.footer {
+    background: #1A237E;
+    color: rgba(255,255,255,0.6);
+    text-align: center;
+    padding: 20px;
+    font-size: 0.85rem;
+}
+
+code {
+    background: rgba(0,0,0,0.08);
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 0.9em;
+}

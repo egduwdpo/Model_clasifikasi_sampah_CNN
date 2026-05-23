@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CNN Klasifikasi Sampah</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Chart.js untuk grafik probabilitas -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ============================================
+     NAVBAR
+============================================ -->
+<nav class="navbar">
+    <div class="nav-brand">
+        <span class="nav-icon">♻️</span>
+        <span>CNN Klasifikasi Sampah</span>
+    </div>
+    <div class="nav-links">
+        <a href="/" class="nav-link active">🏠 Prediksi</a>
+        <a href="/history" class="nav-link">📊 History Training</a>
+    </div>
+</nav>
+
+<!-- ============================================
+     HEADER
+============================================ -->
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title">Klasifikasi Gambar Sampah</h1>
+        <p class="page-subtitle">
+            Upload gambar sampah, model CNN akan mengenali jenisnya secara otomatis
+        </p>
+
+        <!-- Status Model -->
+        {% if model_tersedia %}
+        <div class="status-badge status-ok">
+            ✅ Model CNN siap digunakan
+        </div>
+        {% else %}
+        <div class="status-badge status-warning">
+            ⚠️ Model belum ditraining — Jalankan <code>python train.py</code> terlebih dahulu
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- ============================================
+         KELAS YANG DIKENALI
+    ============================================ -->
+    <div class="kelas-grid">
+        <div class="kelas-card" data-kelas="kardus">
+            <span class="kelas-icon">📦</span>
+            <span class="kelas-nama">Kardus</span>
+        </div>
+        <div class="kelas-card" data-kelas="plastik">
+            <span class="kelas-icon">🧴</span>
+            <span class="kelas-nama">Plastik</span>
+        </div>
+        <div class="kelas-card" data-kelas="kaca">
+            <span class="kelas-icon">🍶</span>
+            <span class="kelas-nama">Kaca</span>
+        </div>
+        <div class="kelas-card" data-kelas="kertas">
+            <span class="kelas-icon">📄</span>
+            <span class="kelas-nama">Kertas</span>
+        </div>
+        <div class="kelas-card" data-kelas="logam">
+            <span class="kelas-icon">🔩</span>
+            <span class="kelas-nama">Logam</span>
+        </div>
+    </div>
+
+    <!-- ============================================
+         AREA UPLOAD & HASIL (dua kolom)
+    ============================================ -->
+    <div class="main-grid">
+
+        <!-- Kolom Kiri: Upload -->
+        <div class="card upload-card">
+            <h2 class="card-title">📤 Upload Gambar</h2>
+
+            <!-- Drop Zone -->
+            <div class="drop-zone" id="dropZone">
+                <div class="drop-zone-isi" id="dropZoneIsi">
+                    <div class="drop-icon">🖼️</div>
+                    <p class="drop-teks">Seret gambar ke sini</p>
+                    <p class="drop-sub">atau klik untuk memilih file</p>
+                    <p class="drop-format">Format: JPG, PNG, BMP, WEBP (maks. 10MB)</p>
+                    <input type="file" id="inputFile" accept="image/*" hidden>
+                </div>
+                <!-- Preview gambar yang dipilih -->
+                <div class="preview-wrapper" id="previewWrapper" style="display:none;">
+                    <img id="previewGambar" class="preview-gambar" alt="Preview">
+                    <button class="btn-ganti" id="btnGanti">🔄 Ganti Gambar</button>
+                </div>
+            </div>
+
+            <!-- Info file yang dipilih -->
+            <div class="file-info" id="fileInfo" style="display:none;">
+                <span id="namaFile"></span>
+                <span id="ukuranFile"></span>
+            </div>
+
+            <!-- Tombol Prediksi -->
+            <button class="btn-prediksi" id="btnPrediksi" disabled>
+                🔍 Klasifikasikan Sampah
+            </button>
+
+            <!-- Loading spinner -->
+            <div class="loading" id="loading" style="display:none;">
+                <div class="spinner"></div>
+                <p>Menganalisis gambar dengan CNN...</p>
+            </div>
+
+            <!-- Error message -->
+            <div class="alert alert-error" id="alertError" style="display:none;"></div>
+        </div>
+
+        <!-- Kolom Kanan: Hasil -->
+        <div class="card hasil-card" id="hasilCard" style="display:none;">
+            <h2 class="card-title">📊 Hasil Prediksi</h2>
+
+            <!-- Prediksi Utama -->
+            <div class="hasil-utama" id="hasilUtama">
+                <div class="prediksi-badge" id="prediksiKelas">
+                    <span class="prediksi-icon" id="prediksiIcon">♻️</span>
+                    <span class="prediksi-nama" id="prediksiNama">-</span>
+                </div>
+                <div class="kepercayaan-wrapper">
+                    <span class="kepercayaan-label">Kepercayaan:</span>
+                    <span class="kepercayaan-nilai" id="kepercayaanNilai">0%</span>
+                </div>
+            </div>
+
+            <!-- Grafik Probabilitas semua kelas (Chart.js) -->
+            <div class="chart-wrapper">
+                <h3 class="chart-title">Distribusi Probabilitas</h3>
+                <canvas id="chartProbabilitas" height="200"></canvas>
+            </div>
+
+            <!-- Tabel detail probabilitas -->
+            <div class="tabel-prob" id="tabelProb">
+                <h3 class="chart-title">Detail Probabilitas</h3>
+                <table class="tabel">
+                    <thead>
+                        <tr>
+                            <th>Kelas Sampah</th>
+                            <th>Probabilitas</th>
+                            <th>Bar</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </div><!-- end main-grid -->
+
+    <!-- ============================================
+         PENJELASAN CNN (Sesuai Dokumen Dosen)
+    ============================================ -->
+    <div class="card info-card">
+        <h2 class="card-title">📚 Alur Sistem CNN</h2>
+        <div class="alur-cnn">
+            <div class="alur-step">
+                <div class="alur-icon">🖼️</div>
+                <div class="alur-label">Input Gambar<br><small>128×128×3</small></div>
+            </div>
+            <div class="alur-arrow">→</div>
+            <div class="alur-step">
+                <div class="alur-icon">⚙️</div>
+                <div class="alur-label">Convolution<br><small>Deteksi fitur</small></div>
+            </div>
+            <div class="alur-arrow">→</div>
+            <div class="alur-step">
+                <div class="alur-icon">⚡</div>
+                <div class="alur-label">ReLU<br><small>f(x)=max(0,x)</small></div>
+            </div>
+            <div class="alur-arrow">→</div>
+            <div class="alur-step">
+                <div class="alur-icon">🔲</div>
+                <div class="alur-label">Pooling<br><small>Kompresi</small></div>
+            </div>
+            <div class="alur-arrow">→</div>
+            <div class="alur-step">
+                <div class="alur-icon">📏</div>
+                <div class="alur-label">Flatten<br><small>2D → 1D</small></div>
+            </div>
+            <div class="alur-arrow">→</div>
+            <div class="alur-step">
+                <div class="alur-icon">🧠</div>
+                <div class="alur-label">Dense<br><small>y=Σwx+b</small></div>
+            </div>
+            <div class="alur-arrow">→</div>
+            <div class="alur-step alur-step-highlight">
+                <div class="alur-icon">🎯</div>
+                <div class="alur-label">Softmax<br><small>Probabilitas</small></div>
+            </div>
+        </div>
+    </div>
+
+</div><!-- end container -->
+
+<!-- Footer -->
+<footer class="footer">
+    <p>CNN Klasifikasi Sampah | Mata Kuliah Pemodelan & Simulasi</p>
+</footer>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
